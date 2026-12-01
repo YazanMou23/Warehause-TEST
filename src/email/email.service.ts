@@ -57,21 +57,51 @@ export class EmailService {
     return url;
   }
 
-  /** Renders bulletproof email button that works across all mobile & desktop email clients */
-  private renderCtaButton(url: string, label = 'Zum Dashboard / Open Dashboard &rarr;'): string {
+  /**
+   * Shared email layout: navy header with gold LogiFlow badge, light body,
+   * light footer. Used by every live transactional email so all messages
+   * share one header/footer in the system colors.
+   */
+  private renderEmailLayout(title: string, bodyHtml: string, subtitle?: string, footerNote?: string): string {
+    return `
+      <div style="font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; max-width: 600px; margin: auto; background-color: #ffffff; color: #0f172a; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+        <div style="background-color: #173e75; padding: 28px 36px; text-align: center;">
+          <div style="display: inline-block; background-color: #c9a34d; border-radius: 10px; padding: 8px 16px; margin-bottom: 14px;">
+            <span style="font-size: 20px; font-weight: 900; color: #182c49; letter-spacing: -0.5px;">LogiFlow</span>
+          </div>
+          <h1 style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff;">${title}</h1>
+          ${subtitle ? `<p style="margin: 6px 0 0 0; font-size: 13px; color: rgba(255,255,255,0.75);">${subtitle}</p>` : ''}
+        </div>
+        <div style="padding: 32px 36px;">
+          ${bodyHtml}
+        </div>
+        <div style="background-color: #f1f5f9; padding: 14px 36px; text-align: center; border-top: 1px solid #e2e8f0;">
+          <p style="margin: 0; font-size: 11px; color: #94a3b8;">LogiFlow Lagerverwaltung &mdash; ${footerNote || 'Automatisierte Systemnachricht'}</p>
+          <p style="margin: 4px 0 0 0; font-size: 11px; color: #94a3b8;">Bitte antworten Sie nicht direkt auf diese E-Mail.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  /** Renders bulletproof email button (system gold) that works across all mobile & desktop email clients */
+  private renderCtaButton(
+    url: string,
+    label = 'Zum Dashboard / Open Dashboard &rarr;',
+    caption = 'Klicken Sie auf den Button, um Ihren vollständigen Schichtplan im Portal anzuzeigen.',
+  ): string {
     return `
       <div style="text-align: center; margin: 32px 0 16px 0;">
         <!--[if mso]>
-        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:50px;v-text-anchor:middle;width:300px;" arcsize="16%" stroke="f" fillcolor="#2563eb">
+        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:50px;v-text-anchor:middle;width:300px;" arcsize="16%" stroke="f" fillcolor="#c9a34d">
           <w:anchorlock/>
-          <center style="color:#ffffff;font-family:'Segoe UI',Inter,sans-serif;font-size:15px;font-weight:bold;">${label}</center>
+          <center style="color:#182c49;font-family:'Segoe UI',Inter,sans-serif;font-size:15px;font-weight:bold;">${label}</center>
         </v:roundrect>
         <![endif]-->
         <!--[if !mso]><!-->
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto; border-collapse: separate;">
           <tr>
-            <td align="center" bgcolor="#2563eb" style="border-radius: 8px; background-color: #2563eb;">
-              <a href="${url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 14px 32px; font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; color: #ffffff !important; text-decoration: none; border-radius: 8px; border: 1px solid #2563eb; background-color: #2563eb; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);">
+            <td align="center" bgcolor="#c9a34d" style="border-radius: 8px; background-color: #c9a34d;">
+              <a href="${url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 14px 32px; font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; color: #182c49 !important; text-decoration: none; border-radius: 8px; border: 1px solid #c9a34d; background-color: #c9a34d; box-shadow: 0 4px 6px -1px rgba(201, 163, 77, 0.35);">
                 ${label}
               </a>
             </td>
@@ -80,8 +110,8 @@ export class EmailService {
         <!--<![endif]-->
       </div>
       <p style="text-align: center; font-size: 12px; color: #64748b; margin: 12px 0 0 0; line-height: 1.5;">
-        Klicken Sie auf den Button, um Ihren vollständigen Schichtplan im Portal anzuzeigen.<br/>
-        <a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline; font-size: 12px; font-weight: 600; word-break: break-all;">${url}</a>
+        ${caption}<br/>
+        <a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #173e75; text-decoration: underline; font-size: 12px; font-weight: 600; word-break: break-all;">${url}</a>
       </p>
     `;
   }
@@ -578,115 +608,70 @@ export class EmailService {
     senderName = 'LogiFlow',
   ): Promise<string | true> {
     const frontendUrl = this.getFrontendUrl();
-    const html = `
-      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; background-color: #0d1117; color: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b;">
-        <!-- Header -->
-        <div style="background: linear-gradient(135deg, #0058be 0%, #003a8c 100%); padding: 28px 36px; text-align: center;">
-          <div style="display: inline-block; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 16px; margin-bottom: 12px;">
-            <span style="font-size: 22px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px;">LogiFlow</span>
-          </div>
-          <h1 style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff;">${subject}</h1>
-        </div>
+    const body = `
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; line-height: 1.7; font-size: 14px; color: #0f172a; white-space: pre-wrap;">${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
 
-        <!-- Body -->
-        <div style="padding: 32px 36px;">
-          <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px 24px; line-height: 1.7; font-size: 14px; color: #e2e8f0; white-space: pre-wrap;">${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
-
-          <p style="margin-top: 28px; text-align: center;">
-            <a href="${frontendUrl}" style="display: inline-block; background: #0058be; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 30px; border-radius: 8px; letter-spacing: 0.3px;">
-              Zum Dashboard →
-            </a>
-          </p>
-        </div>
-
-        <!-- Footer -->
-        <div style="background: #060a0f; padding: 14px 36px; text-align: center; border-top: 1px solid #1e293b;">
-          <p style="margin: 0; font-size: 11px; color: #334155;">LogiFlow Warehouse Management System — Nachricht von ${senderName}</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #334155;">Bitte antworten Sie nicht direkt auf diese E-Mail.</p>
-        </div>
-      </div>
+      <p style="margin: 28px 0 0 0; text-align: center;">
+        <a href="${frontendUrl}" style="display: inline-block; background-color: #c9a34d; color: #182c49; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 30px; border-radius: 8px; letter-spacing: 0.3px;">
+          Zum Dashboard &rarr;
+        </a>
+      </p>
     `;
+    const html = this.renderEmailLayout(subject, body, undefined, `Nachricht von ${senderName}`);
     return this.sendEmail(to, subject, html);
   }
 
   async sendWelcomeEmail(email: string, name: string): Promise<boolean> {
     const frontendUrl = this.getFrontendUrl();
     const subject = 'Willkommen bei LogiFlow';
-    const html = `
-      <div style="font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff; color: #1e293b;">
-        <h2 style="color: #2563eb; margin-top: 0;">Willkommen bei LogiFlow!</h2>
-        <p>Hallo <strong>${name}</strong>,</p>
-        <p>Ihr Account im LogiFlow Warehouse Management System wurde erfolgreich erstellt.</p>
-        <p>Sie können sich nun unter Verwendung Ihrer Telefonnummer und Ihres Passworts einloggen.</p>
-        ${this.renderCtaButton(frontendUrl, 'Zum Dashboard / Login &rarr;')}
-        <p style="margin-top: 20px; font-size: 14px; color: #64748b;">Wir freuen uns auf die Zusammenarbeit!</p>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin-top: 24px;" />
-        <p style="font-size: 11px; color: #94a3b8; text-align: center;">Dies ist eine automatisierte Nachricht von LogiFlow.</p>
-      </div>
+    const body = `
+      <p style="font-size: 15px; margin: 0 0 12px 0;">Hallo <strong style="color: #173e75;">${name}</strong>,</p>
+      <p style="font-size: 14px; color: #526174; line-height: 1.6; margin: 0 0 8px 0;">Ihr Account im LogiFlow Warehouse Management System wurde erfolgreich erstellt.</p>
+      <p style="font-size: 14px; color: #526174; line-height: 1.6; margin: 0;">Sie können sich nun unter Verwendung Ihrer Telefonnummer und Ihres Passworts einloggen.</p>
+      ${this.renderCtaButton(frontendUrl, 'Zum Dashboard / Login &rarr;', 'Falls der Button nicht funktioniert, öffnen Sie diesen Link:')}
+      <p style="margin: 20px 0 0 0; font-size: 14px; color: #526174;">Wir freuen uns auf die Zusammenarbeit!</p>
     `;
+    const html = this.renderEmailLayout('Willkommen bei LogiFlow', body, 'Ihr Account ist bereit');
     return this.sendEmailBool(email, subject, html);
   }
 
   async sendPasswordResetEmail(email: string, name: string, resetUrl: string): Promise<boolean> {
     const subject = 'LogiFlow — Passwort zurücksetzen / Password Reset';
-    const html = `
-      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 560px; margin: auto; background-color: #0d1117; color: #e2e8f0; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b;">
-        
-        <!-- Header -->
-        <div style="background: linear-gradient(135deg, #0058be 0%, #003a8c 100%); padding: 32px 36px; text-align: center;">
-          <div style="display: inline-block; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;">
-            <span style="font-size: 24px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px;">LogiFlow</span>
-          </div>
-          <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #ffffff;">Passwort zurücksetzen</h1>
-          <p style="margin: 6px 0 0 0; font-size: 13px; color: rgba(255,255,255,0.7);">Password Reset Request</p>
-        </div>
+    const body = `
+      <p style="font-size: 15px; margin: 0 0 12px 0;">Hallo <strong style="color: #173e75;">${name}</strong>,</p>
+      <p style="font-size: 14px; color: #526174; line-height: 1.6; margin: 0 0 16px 0;">
+        Wir haben eine Anfrage zum Zurücksetzen Ihres Passworts für Ihr LogiFlow-Konto erhalten.<br/>
+        Klicken Sie auf die Schaltfläche unten, um ein neues Passwort festzulegen.
+      </p>
+      <p style="font-size: 13px; color: #94a3b8; margin: 0 0 24px 0; font-style: italic;">
+        We received a request to reset the password for your LogiFlow account. Click the button below to set a new password.
+      </p>
 
-        <!-- Body -->
-        <div style="padding: 32px 36px;">
-          <p style="font-size: 15px; margin: 0 0 12px 0;">Hallo <strong style="color: #93c5fd;">${name}</strong>,</p>
-          <p style="font-size: 14px; color: #94a3b8; line-height: 1.6; margin: 0 0 24px 0;">
-            Wir haben eine Anfrage zum Zurücksetzen Ihres Passworts für Ihr LogiFlow-Konto erhalten.<br/>
-            Klicken Sie auf die Schaltfläche unten, um ein neues Passwort festzulegen.
-          </p>
-          <p style="font-size: 13px; color: #64748b; margin: 0 0 24px 0; font-style: italic;">
-            We received a request to reset the password for your LogiFlow account. Click the button below to set a new password.
-          </p>
-          
-          <!-- CTA Button -->
-          <div style="text-align: center; margin: 28px 0;">
-            <a href="${resetUrl}" style="display: inline-block; background: #0058be; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 15px; padding: 14px 36px; border-radius: 8px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(0,88,190,0.4);">
-              Passwort zurücksetzen →
-            </a>
-          </div>
-
-          <!-- Divider -->
-          <div style="border-top: 1px solid #1e293b; margin: 28px 0;"></div>
-
-          <!-- Info -->
-          <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 16px 20px;">
-            <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px;">Sicherheitshinweis / Security Notice</p>
-            <ul style="margin: 0; padding: 0 0 0 18px; font-size: 12px; color: #64748b; line-height: 1.8;">
-              <li>Dieser Link ist <strong style="color: #94a3b8;">1 Stunde gültig</strong> / This link expires in <strong style="color: #94a3b8;">1 hour</strong></li>
-              <li>Der Link kann nur einmal verwendet werden / Link can only be used once</li>
-              <li>Falls Sie kein Reset angefragt haben, ignorieren Sie diese E-Mail</li>
-              <li>If you didn't request this, please ignore this email</li>
-            </ul>
-          </div>
-
-          <!-- Fallback link -->
-          <p style="font-size: 11px; color: #475569; margin: 20px 0 0 0; word-break: break-all;">
-            Falls der Button nicht funktioniert / If the button doesn't work:<br/>
-            <a href="${resetUrl}" style="color: #0058be;">${resetUrl}</a>
-          </p>
-        </div>
-
-        <!-- Footer -->
-        <div style="background: #060a0f; padding: 16px 36px; text-align: center; border-top: 1px solid #1e293b;">
-          <p style="margin: 0; font-size: 11px; color: #334155;">LogiFlow Warehouse Management System — Automatisierte Systemnachricht</p>
-          <p style="margin: 4px 0 0 0; font-size: 11px; color: #334155;">Bitte antworten Sie nicht auf diese E-Mail.</p>
-        </div>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${resetUrl}" style="display: inline-block; background-color: #c9a34d; color: #182c49; text-decoration: none; font-weight: 700; font-size: 15px; padding: 14px 36px; border-radius: 8px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(201,163,77,0.35);">
+          Passwort zurücksetzen &rarr;
+        </a>
       </div>
+
+      <div style="border-top: 1px solid #e2e8f0; margin: 28px 0;"></div>
+
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px;">
+        <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 700; color: #526174; text-transform: uppercase; letter-spacing: 0.8px;">Sicherheitshinweis / Security Notice</p>
+        <ul style="margin: 0; padding: 0 0 0 18px; font-size: 12px; color: #526174; line-height: 1.8;">
+          <li>Dieser Link ist <strong style="color: #173e75;">1 Stunde gültig</strong> / This link expires in <strong style="color: #173e75;">1 hour</strong></li>
+          <li>Der Link kann nur einmal verwendet werden / Link can only be used once</li>
+          <li>Falls Sie kein Reset angefragt haben, ignorieren Sie diese E-Mail</li>
+          <li>If you didn't request this, please ignore this email</li>
+        </ul>
+      </div>
+
+      <p style="font-size: 11px; color: #94a3b8; margin: 20px 0 0 0; word-break: break-all;">
+        Falls der Button nicht funktioniert / If the button doesn't work:<br/>
+        <a href="${resetUrl}" style="color: #173e75;">${resetUrl}</a>
+      </p>
     `;
+    const html = this.renderEmailLayout('Passwort zurücksetzen', body, 'Password Reset Request');
     return this.sendEmailBool(email, subject, html);
   }
+
 }
