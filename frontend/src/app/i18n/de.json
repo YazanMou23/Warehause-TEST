@@ -1765,5 +1765,9 @@
   "whatsappPinOnceInfo": "Diese PIN wird nur einmal angezeigt und kann später nicht wieder eingesehen werden. Bitte persönlich an den Mitarbeiter weitergeben.",
   "whatsappPinClose": "Schließen",
   "whatsappPinError": "PIN konnte nicht erzeugt werden.",
-  "whatsappPinActive": "PIN aktiv"
+  "whatsappPinActive": "PIN aktiv",
+  "attendanceEditChoose": "Mehrere Einträge an diesem Tag - Eintrag wählen:",
+  "attendanceEditHours": "Stunden",
+  "attendanceEditHall": "Halle",
+  "attendanceEditCancel": "Abbrechen"
 }

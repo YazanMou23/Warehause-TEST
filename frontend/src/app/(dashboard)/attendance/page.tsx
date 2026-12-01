@@ -134,6 +134,9 @@ export default function AttendancePage() {
   const [editTotalHours, setEditTotalHours] = useState(8);
   const [editWarehouseId, setEditWarehouseId] = useState("");
   const [editHallId, setEditHallId] = useState("");
+  // Record-bound editing: which entry the card edits, and all entries of that day
+  const [editRecordId, setEditRecordId] = useState<string | null>(null);
+  const [editDayRecords, setEditDayRecords] = useState<AttendanceRecord[]>([]);
 
   // UI state
   const [loading, setLoading] = useState(true);
@@ -388,28 +391,38 @@ export default function AttendancePage() {
     return sumDay(displayLogs,empId,dateStr);
   };
 
+  const fillEditForm = (rec: AttendanceRecord) => {
+    setEditStartTime(registeredClock(rec.clockIn, rec.source));
+    setEditEndTime(rec.clockOut ? registeredClock(rec.clockOut, rec.source) : "16:30");
+    setEditBreakMinutes(rec.breakMinutes ?? 30);
+    setEditTotalHours(rec.totalHours ?? 8);
+    setEditWarehouseId(rec.warehouseId || "");
+    setEditHallId(rec.hallId || "");
+  };
+
+  // Opens the edit card bound to ONE concrete entry (scan or manual). Works for
+  // every entry, including days that have several entries.
+  const openEditForRecord = (rec: AttendanceRecord) => {
+    setSelectedCell({ employeeId: rec.employeeId, date: rec.date });
+    setEditDate(rec.date);
+    setEditDayRecords(displayLogs.filter((l) => l.employeeId === rec.employeeId && l.date === rec.date));
+    setEditRecordId(rec.id);
+    fillEditForm(rec);
+  };
+
   const handleCellSelect = (empId: string, dateStr: string) => {
     setSelectedCell({ employeeId: empId, date: dateStr });
     setEditDate(dateStr);
 
-    const matches=displayLogs.filter(l=>l.employeeId===empId&&l.date===dateStr);
-    if(matches.length>1){setSelectedCell(null);setMessage({text:t("attendance1054"),type:'error'});return;}
-    const existing = matches[0];
-    if (existing) {
-      const pad = (num: number) => num.toString().padStart(2, "0");
-      const cIn = new Date(existing.clockIn);
-      setEditStartTime(registeredClock(existing.clockIn,existing.source));
-      if (existing.clockOut) {
-        const cOut = new Date(existing.clockOut);
-        setEditEndTime(registeredClock(existing.clockOut,existing.source));
-      } else {
-        setEditEndTime("16:30");
-      }
-      setEditBreakMinutes(existing.breakMinutes ?? 30);
-      setEditTotalHours(existing.totalHours ?? 8);
-      if (existing.warehouseId) setEditWarehouseId(existing.warehouseId);
-      if (existing.hallId) setEditHallId(existing.hallId);
+    const matches = displayLogs.filter((l) => l.employeeId === empId && l.date === dateStr);
+    if (matches.length > 0) {
+      // Several entries on one day: the card offers an entry selector.
+      setEditDayRecords(matches);
+      setEditRecordId(matches[0].id);
+      fillEditForm(matches[0]);
     } else {
+      setEditDayRecords([]);
+      setEditRecordId(null);
       setEditStartTime("08:00");
       setEditEndTime("16:30");
       setEditBreakMinutes(30);
@@ -418,6 +431,19 @@ export default function AttendancePage() {
       if (emp && emp.warehouseId) setEditWarehouseId(emp.warehouseId);
       if (emp && emp.hallId) setEditHallId(emp.hallId);
     }
+  };
+
+  const closeEditCard = () => {
+    setSelectedCell(null);
+    setEditRecordId(null);
+    setEditDayRecords([]);
+  };
+
+  const handleEditEntrySwitch = (recordId: string) => {
+    const rec = editDayRecords.find((r) => r.id === recordId);
+    if (!rec) return;
+    setEditRecordId(rec.id);
+    fillEditForm(rec);
   };
 
   const handleEditTimeChange = (startStr: string, endStr: string, brkMin: number) => {
@@ -444,7 +470,7 @@ export default function AttendancePage() {
     setMessage({ text: "", type: "" });
 
     try {
-      const existing = getLogForCell(selectedCell.employeeId, selectedCell.date);
+      const existing = editRecordId ? displayLogs.find((l) => l.id === editRecordId) : undefined;
 
       const [sh, sm] = editStartTime.split(":").map(Number);
       const [eh, em] = editEndTime.split(":").map(Number);
@@ -466,7 +492,7 @@ export default function AttendancePage() {
 
       let res;
       if (existing) {
-        res = await fetch(`${API_URL}/attendance/${existing.id}`, {
+        res = await fetch(`${API_URL}/attendance/${editRecordId}`, {
           method: "PATCH",
           headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -483,7 +509,7 @@ export default function AttendancePage() {
       if (!res.ok) throw new Error(json.message || "Speichern fehlgeschlagen.");
 
       setMessage({ text: t("attendance1056"), type: "success" });
-      setSelectedCell(null);
+      closeEditCard();
       fetchLogs();
     } catch (err: any) {
       setMessage({ text: err.message || t("attendance1057"), type: "error" });
@@ -976,7 +1002,7 @@ export default function AttendancePage() {
                         return (
                           <tr
                             key={record.id}
-                            onClick={() => handleCellSelect(record.employeeId, record.date)}
+                            onClick={() => openEditForRecord(record)}
                             className={`hover:bg-slate-50/80 transition-colors cursor-pointer ${
                               isSelected ? "bg-blue-50/70" : ""
                             }`}
@@ -1438,22 +1464,111 @@ export default function AttendancePage() {
       </div>
 
       {selectedCell && (
-        <div 
+        <div
           className="responsive-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
-          onClick={(e) => { if (e.target === e.currentTarget) setSelectedCell(null); }}
+          onClick={(e) => { if (e.target === e.currentTarget) closeEditCard(); }}
         >
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
-              <h4 className="font-bold text-slate-900"> {t("attendance1105")} </h4>
-              <button onClick={() => setSelectedCell(null)}><X size={18} /></button>
+              <div>
+                <h4 className="font-bold text-slate-900 flex items-center gap-2">
+                  {t("attendance1105")}
+                  {editRecordId && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        editDayRecords.find((r) => r.id === editRecordId)?.source === "SCAN"
+                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      }`}
+                    >
+                      {editDayRecords.find((r) => r.id === editRecordId)?.source === "SCAN" ? t("attendance1079") : t("attendance1080")}
+                    </span>
+                  )}
+                </h4>
+                <p className="text-[11px] text-slate-600 font-semibold mt-0.5">
+                  {employees.find((e) => e.id === selectedCell.employeeId)?.name || ""} · {formatDateLabel(selectedCell.date)}
+                </p>
+              </div>
+              <button onClick={closeEditCard} aria-label={t("close")}><X size={18} /></button>
             </div>
             <div className="p-6">
+              {editDayRecords.length > 1 && (
+                <div className="mb-4 space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("attendanceEditChoose")}</label>
+                  <select
+                    value={editRecordId ?? ""}
+                    onChange={(e) => handleEditEntrySwitch(e.target.value)}
+                    className="w-full border border-slate-200 rounded-xl p-2 text-sm bg-white"
+                  >
+                    {editDayRecords.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {registeredClock(r.clockIn, r.source)} - {r.clockOut ? registeredClock(r.clockOut, r.source) : t("planning720")} · {r.source === "SCAN" ? t("attendance1079") : t("attendance1080")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <form onSubmit={handleSaveAttendance} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <input type="time" required value={editStartTime} onChange={(e) => handleEditTimeChange(e.target.value, editEndTime, editBreakMinutes)} className="w-full border rounded-xl p-2" />
-                  <input type="time" required value={editEndTime} onChange={(e) => handleEditTimeChange(editStartTime, e.target.value, editBreakMinutes)} className="w-full border rounded-xl p-2" />
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("startTime")}</label>
+                    <input type="time" required value={editStartTime} onChange={(e) => handleEditTimeChange(e.target.value, editEndTime, editBreakMinutes)} className="w-full border border-slate-200 rounded-xl p-2 text-sm" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("endTime")}</label>
+                    <input type="time" required value={editEndTime} onChange={(e) => handleEditTimeChange(editStartTime, e.target.value, editBreakMinutes)} className="w-full border border-slate-200 rounded-xl p-2 text-sm" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("attendanceBreak")} ({t("attendance1078")})</label>
+                    <input
+                      type="number" required min={0} max={720} step={5}
+                      value={editBreakMinutes}
+                      onChange={(e) => handleEditTimeChange(editStartTime, editEndTime, Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full border border-slate-200 rounded-xl p-2 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("attendanceEditHours")}</label>
+                    <input
+                      type="number" required min={0} max={24} step={0.25}
+                      value={editTotalHours}
+                      onChange={(e) => setEditTotalHours(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full border border-slate-200 rounded-xl p-2 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("warehouse")}</label>
+                    <select
+                      value={editWarehouseId}
+                      onChange={(e) => setEditWarehouseId(e.target.value)}
+                      className="w-full border border-slate-200 rounded-xl p-2 text-sm bg-white"
+                    >
+                      {warehouses.map((w) => (
+                        <option key={w.id} value={w.id}>{w.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{t("attendanceEditHall")}</label>
+                    <select
+                      value={editHallId}
+                      onChange={(e) => setEditHallId(e.target.value)}
+                      className="w-full border border-slate-200 rounded-xl p-2 text-sm bg-white"
+                    >
+                      {filteredHallsForEdit.map((h) => (
+                        <option key={h.id} value={h.id}>{h.name}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <button type="submit" className="w-full bg-secondary text-white py-2 rounded-xl">{t("attendanceSave")}</button>
+                <div className="flex gap-2 pt-1">
+                  <button type="button" onClick={closeEditCard} className="btn-secondary flex-1 py-2 text-xs">
+                    {t("attendanceEditCancel")}
+                  </button>
+                  <button type="submit" disabled={submitting} className="btn-primary flex-1 py-2 text-xs disabled:opacity-50">
+                    {submitting ? "..." : t("attendanceSave")}
+                  </button>
+                </div>
               </form>
             </div>
           </div>
