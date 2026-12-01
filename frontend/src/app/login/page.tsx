@@ -16,6 +16,9 @@ import {
   CheckCircle,
   Loader2,
   ArrowRight,
+  Zap,
+  Users,
+  BarChart3,
 } from "lucide-react";
 import LanguageSelector from "../components/LanguageSelector";
 import { useTranslation } from "../i18n/LanguageContext";
@@ -121,17 +124,17 @@ export default function LoginPage() {
       suppressHydrationWarning
     >
       {/* ── Left Panel — Branding ── */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#0f172a] flex-col justify-between p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-primary flex-col justify-between p-12 relative overflow-hidden">
         {/* Background decoration */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-[#1d4ed8]/10 rounded-full blur-[100px]" />
-          <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-[#1e3a8a]/20 rounded-full blur-[80px]" />
+          <div className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-gold/15 rounded-full blur-[100px]" />
+          <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-gold/10 rounded-full blur-[80px]" />
         </div>
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-10 h-10 bg-[#1d4ed8] rounded-xl flex items-center justify-center shadow-lg">
-              <Warehouse className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 bg-gold rounded-xl flex items-center justify-center shadow-lg">
+              <Warehouse className="w-6 h-6 text-on-gold" />
             </div>
             <span className="text-white font-black text-xl tracking-tight">{tx("appName")}</span>
           </div>
@@ -140,7 +143,7 @@ export default function LoginPage() {
             <h2 className="text-4xl font-black text-white leading-tight tracking-tight">
               {tx("ui239")}
             </h2>
-            <p className="text-[#64748b] text-base leading-relaxed max-w-sm">
+            <p className="text-white/70 text-base leading-relaxed max-w-sm">
               {tx("ui240")}
             </p>
           </div>
@@ -149,12 +152,12 @@ export default function LoginPage() {
         {/* Feature pills */}
         <div className="relative z-10 space-y-3">
           {[
-            { icon: "⚡", text: tx("ui241") },
-            { icon: "👥", text: tx("ui242") },
-            { icon: "📊", text: tx("ui243") },
+            { icon: Zap, text: tx("ui241") },
+            { icon: Users, text: tx("ui242") },
+            { icon: BarChart3, text: tx("ui243") },
           ].map((f) => (
-            <div key={f.text} className="flex items-center gap-3 text-sm text-[#94a3b8]">
-              <span className="text-base">{f.icon}</span>
+            <div key={f.text} className="flex items-center gap-3 text-sm text-white/70">
+              <f.icon className="w-4 h-4 text-gold" />
               {f.text}
             </div>
           ))}
@@ -164,8 +167,8 @@ export default function LoginPage() {
       {/* ── Right Panel — Forms ── */}
       <div className="flex-1 flex flex-col items-center justify-center p-8 relative">
         {/* Language switcher */}
-        <div className="absolute top-5 right-5 flex items-center gap-2 bg-white border border-[#e2e8f0] px-3 py-1.5 rounded-lg shadow-sm">
-          <Globe className="w-3.5 h-3.5 text-[#64748b]" />
+        <div className="absolute top-5 right-5 flex items-center gap-2 bg-white border border-outline-variant px-3 py-1.5 rounded-lg shadow-sm">
+          <Globe className="w-3.5 h-3.5 text-on-surface-variant" />
           <LanguageSelector />
         </div>
 
@@ -174,33 +177,33 @@ export default function LoginPage() {
           <div className="w-full max-w-sm animate-fadeIn">
             {/* Mobile brand header */}
             <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
-              <div className="w-8 h-8 bg-[#1d4ed8] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <Warehouse className="w-5 h-5 text-white" />
               </div>
-              <span className="font-black text-[#0f172a] text-lg">{tx("appName")}</span>
+              <span className="font-black text-on-surface text-lg">{tx("appName")}</span>
             </div>
 
             <div className="mb-8">
-              <h1 className="text-2xl font-black text-[#0f172a] tracking-tight">
+              <h1 className="text-2xl font-black text-on-surface tracking-tight">
                 {tx("welcomeBack")}
               </h1>
-              <p className="text-[#64748b] text-sm mt-1">{t("loginSubtitle")}</p>
+              <p className="text-on-surface-variant text-sm mt-1">{t("loginSubtitle")}</p>
             </div>
 
             {loginError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl flex items-start gap-2.5 text-sm animate-shake mb-5">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-500" />
+              <div className="bg-error-container border border-error/30 text-on-error-container p-3 rounded-xl flex items-start gap-2.5 text-sm animate-shake mb-5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-error" />
                 <span>{loginError}</span>
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">
                   {t("usernameLabel")}
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
+                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
                   <input
                     type="text"
                     required
@@ -208,17 +211,17 @@ export default function LoginPage() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder={t("usernamePlaceholder")}
-                    className="w-full bg-white border border-[#e5e7eb] focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0f172a] outline-none transition-all placeholder:text-[#9ca3af]"
+                    className="w-full bg-white border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-on-surface outline-none transition-all placeholder:text-outline"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">
                   {t("passwordLabel")}
                 </label>
                 <div className="relative">
-                  <Key className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
+                  <Key className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
                   <input
                     type={showPassword ? "text" : "password"}
                     required
@@ -226,12 +229,12 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-white border border-[#e5e7eb] focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 rounded-xl pl-10 pr-11 py-2.5 text-sm text-[#0f172a] outline-none transition-all"
+                    className="w-full bg-white border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary/10 rounded-xl pl-10 pr-11 py-2.5 text-sm text-on-surface outline-none transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9ca3af] hover:text-[#374151] transition-colors"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -239,19 +242,19 @@ export default function LoginPage() {
               </div>
 
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs text-[#64748b] hover:text-[#374151] cursor-pointer select-none">
+                <label className="flex items-center gap-2 text-xs text-on-surface-variant hover:text-on-surface cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#d1d5db] text-[#1d4ed8] accent-[#1d4ed8] focus:ring-[#1d4ed8]/20 cursor-pointer"
+                    className="w-4 h-4 rounded border-outline accent-primary focus:ring-primary/20 cursor-pointer"
                   />
                   <span className="font-medium">{t("rememberMe")}</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => { setView("forgot"); setForgotError(""); setResetEmail(""); }}
-                  className="text-xs font-semibold text-[#1d4ed8] hover:text-[#1d4ed8] hover:underline transition-colors"
+                  className="text-xs font-semibold text-primary hover:underline transition-colors"
                 >
                   {t("forgotPassword")}
                 </button>
@@ -260,7 +263,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full bg-[#1d4ed8] hover:bg-[#1d4ed8] disabled:opacity-50 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-blue-200 hover:shadow-blue-300 transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="btn-primary w-full py-3 rounded-xl font-bold shadow-md mt-2"
               >
                 {loginLoading ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> {t("loggingIn")}</>
@@ -271,19 +274,19 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center mt-8 space-y-1.5">
-              <p className="text-[11px] text-[#94a3b8]">
+              <p className="text-[11px] text-outline">
                 {tx("ui244")}</p>
-              <div className="flex items-center justify-center gap-3 text-[11px] text-[#64748b]">
+              <div className="flex items-center justify-center gap-3 text-[11px] text-on-surface-variant">
                 <Link
                   href="/datenschutz"
-                  className="hover:text-[#1d4ed8] underline transition-colors"
+                  className="hover:text-primary underline transition-colors"
                 >
                   {tx("ui246")}
                 </Link>
                 <span>•</span>
                 <Link
                   href="/datenloeschung"
-                  className="hover:text-[#1d4ed8] underline transition-colors"
+                  className="hover:text-primary underline transition-colors"
                 >
                   {tx("ui247")}
                 </Link>
@@ -296,19 +299,19 @@ export default function LoginPage() {
         {view === "forgot" && (
           <div className="w-full max-w-sm animate-fadeIn">
             <div className="mb-8">
-              <div className="w-10 h-10 bg-[#eff6ff] rounded-xl flex items-center justify-center mb-4">
-                <Mail className="w-5 h-5 text-[#1d4ed8]" />
+              <div className="w-10 h-10 bg-primary-container rounded-xl flex items-center justify-center mb-4">
+                <Mail className="w-5 h-5 text-on-primary-container" />
               </div>
-              <h1 className="text-2xl font-black text-[#0f172a] tracking-tight">
+              <h1 className="text-2xl font-black text-on-surface tracking-tight">
                 {tx("ui248")}
               </h1>
-              <p className="text-[#64748b] text-sm mt-1">
+              <p className="text-on-surface-variant text-sm mt-1">
                 {tx("ui249")}
               </p>
             </div>
 
             {forgotError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl flex items-start gap-2.5 text-sm animate-shake mb-5">
+              <div className="bg-error-container border border-error/30 text-on-error-container p-3 rounded-xl flex items-start gap-2.5 text-sm animate-shake mb-5">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{forgotError}</span>
               </div>
@@ -316,11 +319,11 @@ export default function LoginPage() {
 
             <form onSubmit={handleForgotPassword} className="space-y-5">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">
                   {tx("ui250")}
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
+                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
                   <input
                     type="email"
                     required
@@ -328,10 +331,10 @@ export default function LoginPage() {
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full bg-white border border-[#e5e7eb] focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#0f172a] outline-none transition-all placeholder:text-[#9ca3af]"
+                    className="w-full bg-white border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-on-surface outline-none transition-all placeholder:text-outline"
                   />
                 </div>
-                <p className="text-[11px] text-[#94a3b8]">
+                <p className="text-[11px] text-outline">
                   {tx("ui251")}
                 </p>
               </div>
@@ -339,7 +342,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={forgotLoading}
-                className="w-full bg-[#1d4ed8] hover:bg-[#1d4ed8] disabled:opacity-50 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-blue-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-primary w-full py-3 rounded-xl font-bold shadow-md"
               >
                 {forgotLoading ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> {tx("ui252")}</>
@@ -351,7 +354,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setView("login")}
-                className="w-full flex items-center justify-center gap-1.5 text-xs text-[#64748b] hover:text-[#374151] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 text-xs text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 {tx("ui254")}
@@ -367,26 +370,26 @@ export default function LoginPage() {
               <div className="w-14 h-14 bg-green-50 border border-green-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-7 h-7 text-green-600" />
               </div>
-              <h1 className="text-2xl font-black text-[#0f172a] tracking-tight">
+              <h1 className="text-2xl font-black text-on-surface tracking-tight">
                 {tx("ui255")}
               </h1>
-              <p className="text-[#64748b] text-sm mt-1">
+              <p className="text-on-surface-variant text-sm mt-1">
                 {tx("ui256")}
               </p>
             </div>
 
-            <div className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-outline-variant rounded-2xl p-6 shadow-sm space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                 <p className="text-green-800 text-sm leading-relaxed">
                   {tx("forgotSentNotice")}
                 </p>
               </div>
-              <p className="text-xs text-[#94a3b8] text-center">
+              <p className="text-xs text-outline text-center">
                 {tx("ui257")}
               </p>
               <button
                 onClick={() => { setView("login"); setUsername(""); setPassword(""); }}
-                className="w-full flex items-center justify-center gap-1.5 text-sm font-semibold text-[#1d4ed8] hover:text-[#1d4ed8] hover:underline transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 text-sm font-semibold text-primary hover:underline transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 {tx("ui254")}
