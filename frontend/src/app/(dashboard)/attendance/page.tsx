@@ -816,6 +816,23 @@ export default function AttendancePage() {
             </>
           )}
 
+          {(timeframe === "weekly" || timeframe === "monthly") && (
+            <div className="space-y-1">
+              <label className="block text-[11px] font-bold text-gray-800 uppercase tracking-wider">{t("attendanceYear")}</label>
+              <select
+                value={filterYear}
+                onChange={(e) => setFilterYear(Number(e.target.value))}
+                className="w-full bg-white border border-outline-variant rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-secondary outline-none cursor-pointer"
+              >
+                {Array.from({ length: 7 }, (_, i) => 2024 + i).map((y) => (
+                  <option key={y} value={y} className="bg-white text-slate-800">
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="space-y-1 relative" ref={hallDropdownRef}>
             <label className="block text-[11px] font-bold text-gray-800 uppercase tracking-wider"> {t("planning716")} </label>
             <button
