@@ -1765,5 +1765,9 @@
   "whatsappPinOnceInfo": "هذا الرمز يظهر مرة واحدة فقط ولا يمكن عرضه لاحقا. سلّمه للعامل شخصيا.",
   "whatsappPinClose": "إغلاق",
   "whatsappPinError": "تعذر توليد الرمز.",
-  "whatsappPinActive": "الرمز مفعّل"
+  "whatsappPinActive": "الرمز مفعّل",
+  "attendanceEditChoose": "عدة سجلات في هذا اليوم - اختر السجل:",
+  "attendanceEditHours": "الساعات",
+  "attendanceEditHall": "القاعة",
+  "attendanceEditCancel": "إلغاء"
 }

@@ -1765,5 +1765,9 @@
   "whatsappPinOnceInfo": "Bu PIN yalnızca bir kez gösterilir ve daha sonra tekrar görüntülenemez. Lütfen çalışana şahsen iletin.",
   "whatsappPinClose": "Kapat",
   "whatsappPinError": "PIN oluşturulamadı.",
-  "whatsappPinActive": "PIN aktif"
+  "whatsappPinActive": "PIN aktif",
+  "attendanceEditChoose": "Bu günde birden fazla kayıt var - kayıt seçin:",
+  "attendanceEditHours": "Saat",
+  "attendanceEditHall": "Salon",
+  "attendanceEditCancel": "İptal"
 }

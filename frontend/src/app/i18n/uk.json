@@ -1765,5 +1765,9 @@
   "whatsappPinOnceInfo": "Цей PIN показується лише один раз і пізніше його не можна переглянути. Передайте працівникові особисто.",
   "whatsappPinClose": "Закрити",
   "whatsappPinError": "Не вдалося створити PIN.",
-  "whatsappPinActive": "PIN активний"
+  "whatsappPinActive": "PIN активний",
+  "attendanceEditChoose": "Кілька записів цього дня - виберіть запис:",
+  "attendanceEditHours": "Години",
+  "attendanceEditHall": "Зал",
+  "attendanceEditCancel": "Скасувати"
 }
