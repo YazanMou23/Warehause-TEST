@@ -593,12 +593,6 @@ export default function AttendancePage() {
     });
   }, [employees, filterEmployeeId, selectedHallIds, searchEmployee]);
 
-  const displayEmployees = useMemo(() => {
-    return [...filteredEmployees].sort((a, b) =>
-      (a.name || "").localeCompare(b.name || "", "de", { sensitivity: "base" })
-    );
-  }, [filteredEmployees]);
-
   const displayLogs = useMemo(() => {
     return logs.filter((record) => {
       if (filterEmployeeId !== "ALL" && record.employeeId !== filterEmployeeId) {
@@ -618,6 +612,36 @@ export default function AttendancePage() {
       return true;
     });
   }, [logs, employees, filterEmployeeId, selectedHallIds, searchEmployee]);
+
+  // A hall selection means "worked in this hall": also include employees
+  // who have hours in a selected hall but no assigned hall (e.g. workers
+  // whose hours come from scanned timesheets).
+  const displayEmployees = useMemo(() => {
+    let base = filteredEmployees;
+    if (selectedHallIds.length > 0 && filterEmployeeId === "ALL") {
+      const hallSet = new Set(selectedHallIds);
+      const terms = searchEmployee.trim()
+        ? searchEmployee.trim().toLowerCase().split(/\s+/)
+        : null;
+      const baseIds = new Set(base.map((e) => e.id));
+      const idsWithHours = new Set<string>();
+      for (const l of logs) {
+        if (l.employeeId && l.hallId && hallSet.has(l.hallId)) {
+          idsWithHours.add(l.employeeId);
+        }
+      }
+      const extras = employees.filter(
+        (e) =>
+          idsWithHours.has(e.id) &&
+          !baseIds.has(e.id) &&
+          (!terms || terms.every((t) => (e.name || "").toLowerCase().includes(t))),
+      );
+      base = [...base, ...extras];
+    }
+    return [...base].sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", "de", { sensitivity: "base" }),
+    );
+  }, [filteredEmployees, logs, employees, selectedHallIds, filterEmployeeId, searchEmployee]);
 
   const displayAbsences = useMemo(() => {
     return absences.filter((abs) => {
